@@ -6,7 +6,7 @@
 
 A Python-based network security audit orchestrator for Kali Linux. It coordinates established command-line tools, consolidates their output, and generates timestamped TXT, JSON, and HTML reports.
 
-**Script version:** audit.py v1.1 · **Platform:** Kali Linux · **Language:** Python 3
+**Script version:** audit.py v1.3 · **Platform:** Kali Linux · **Language:** Python 3
 
 ## Overview
 
@@ -21,7 +21,7 @@ NetAudit-Py is a wrapper/orchestrator, not a replacement for the scanners it inv
 | WhatWeb | Web technology fingerprinting |
 | Searchsploit | Local Exploit-DB lookup for detected product/version combinations |
 | enum4linux-ng | SMB/NetBIOS enumeration with filtering intended to reduce false positives |
-| snmpwalk | Checks the `public` community using SNMPv2c |
+| snmpwalk | Checks the `public` community using SNMPv2c and SNMPv1 |
 | LDAP RootDSE | Identifies LDAP RootDSE visibility and records it as informational |
 | DNS AXFR | Checks for possible DNS zone-transfer exposure |
 
@@ -160,7 +160,7 @@ sudo python3 audit.py 192.168.10.1 --pn
 | `--mode full` | Full TCP port scan profile |
 | `--udp` | Include selected UDP ports |
 | `--pn` | Skip host discovery and scan supplied targets directly |
-| `--no-vuln` | Skip Nmap vulnerability-script stage |
+| `--no-vuln` | Skip vulnerability checks (Nmap vulnerability scripts, Nuclei, Searchsploit, SMB/LDAP/DNS/SNMP checks) |
 | `--threads N` | Maximum concurrent target scans (default: 5) |
 | `--timeout SECONDS` | Per-target scan timeout (default: 300) |
 | `--stealth` | Use an alternate Nmap scan profile; this does not guarantee invisibility or bypass detection |
@@ -175,12 +175,15 @@ audit_report_<timestamp>.html
 
 Raw reports are intentionally excluded from version control because they may contain sensitive network information.
 
-## Limitations
+## Known Limitations
 
-- Results depend on the versions, configuration, and availability of the integrated tools and their templates/databases.
-- A scanner finding should be validated in context; automated results can include false positives or require interpretation.
-- The SNMP check in the current script uses SNMPv2c with the `public` community string.
-- The lab results are evidence from one controlled environment, not a guarantee of detection accuracy on every network.
+The following are intentional limitations of the current v1.3 lab-oriented implementation. They are documented for transparency and do not prevent the tool from serving its current learning and lab purpose.
+
+- **SNMP over UDP:** The SNMP check is triggered when Nmap reports UDP/161 as `open`. If Nmap reports the port as `open|filtered` or another state, the SNMP walk may not be attempted even if the service is present.
+- **Stealth scope:** The `--stealth` option changes Nmap's scan profile only. Other tools invoked during the workflow (such as Nuclei and WhatWeb) do not automatically inherit that profile or its timing settings.
+- **Host discovery speed:** Host discovery uses an aggressive Nmap timing/rate configuration (`-T5`, `--min-rate 500`, and limited retries). This is suitable for the intended lab use but may miss hosts on slower, congested, or less responsive networks.
+- **Automated findings:** Detection output needs context and may include false positives or findings that require manual validation. Searchsploit matches are potential leads, not proof that a target is vulnerable.
+- **Tool and template coverage:** Results depend on the installed tool versions, their configuration, and the available Nuclei templates and Searchsploit database. Missing optional tools reduce scan coverage.
 
 ## العربية — نبذة مختصرة
 
