@@ -1,0 +1,29 @@
+# Generated audit reports (may contain sensitive network information)
+audit_report_*
+*.nmap
+*.gnmap
+*.xml
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Local targets and secrets
+targets.txt
+.env
+.env.*
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
